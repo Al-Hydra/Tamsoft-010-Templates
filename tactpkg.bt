@@ -1,0 +1,32 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+char magic[10];
+
+ubyte pad[18];
+uint hash;
+uint count;
+
+local uint Pos = FTell();
+
+struct{
+    SetBackColor(0xffffff);
+    char objectName[64];
+    uint offset;
+    uint size;
+    Pos = FTell();
+    FSeek(offset);
+    char data[size];
+    FSeek(Pos);
+}objectHeaders[count] <optimize = false, read = objectName>;

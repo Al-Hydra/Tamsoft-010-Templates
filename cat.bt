@@ -1,0 +1,262 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+local uint CurPos = 0;
+local uint type = 0;
+local uint iterRel = 0;
+local uint Pos2 = 0;
+
+CurPos = FTell();
+local int i, f, a, m, u, e, t, mm, mt,mat;
+local uint nameOffset;
+local uint contentOffset;
+local uint nameSize;
+local uint modelSize;
+typedef struct(uint Pos)
+{
+    SetBackColor(0x000000);
+    uint unk1;
+    uint subCatCount;
+    uint level;
+    uint catHeaderSize;     // relative offset from start of this catalog to iterator
+    uint contentSize;      // total length of this catalog block
+    uint type;
+    uint64 contentCount;
+    align(catHeaderSize);
+    
+    Pos = FTell();
+    uint unk;
+    uint actualCount;
+    uint type2;
+    uint32 blockSize;
+    uint unk;
+    uint offsets[actualCount];
+    uint sizes[actualCount];
+    align(catHeaderSize);
+    
+    if (type == 0)
+    {
+        Printf("FOLDER \n");
+        for (f=0;f<contentCount;f++)
+        {
+            FSeek(offsets[f] + Pos);
+            //Pos = FTell();
+            struct cat catSTRUCT(Pos);
+            }
+        }
+    
+    else if (type == 1)
+    {
+        Printf("Model \n");
+        
+        for (m=0; m<actualCount; m++)
+        {
+            SetBackColor(0x00ff00);
+            FSeek(offsets[m] + Pos);
+            
+            if (m == 0)
+            {
+                char names[sizes[m]];
+                }
+            else
+            {
+                struct{
+                    ubyte model[sizes[m]];
+                }model;
+                }
+            }
+        align(catHeaderSize);
+        }
+    else if (type == 2)
+    {
+        SetBackColor(0xff0000);
+        for (mm=0;mm<contentCount;mm++)
+            {
+                if (i == 0)
+                {
+                    Pos2 = FTell();
+                    FSkip(catHeaderSize + 4); //cat header
+                    struct{
+                        uint count;
+                        uint type;
+                        uint blockSize;
+                        uint unk;
+                        uint offsets[count];
+                        uint sizes[count];
+                        for (t=0; t<count; t++)
+                        {
+                            if (t == 0)
+                            {
+                                FSeek(Pos2 + offsets[t] + 256);
+                                char textureNames[sizes[t]];
+                                align(catHeaderSize);
+                            }
+                            else
+                            {
+                                FSeek(Pos2 + offsets[t] + 256);
+                                char a[sizes[t]];
+                                align(catHeaderSize);
+                                }
+                        }
+                    }textures<optimize = false>;
+                }
+            }
+    }
+    else if (type == 3)
+    {
+        Printf("Animations\n");
+        SetBackColor(0x0000ff);
+        for (a=0; a<actualCount; a++)
+        {
+            
+            FSeek(offsets[a] + Pos);
+            
+            if (a == 0)
+            {
+                char names[sizes[a]];
+                }
+            else
+            {
+                struct{
+                    ubyte tmo1[sizes[a]];
+                }animation;
+                }
+            }
+        align(catHeaderSize);
+        }
+    
+    else if (type == 4)
+    {
+        Printf("Camera Animations\n");
+        SetBackColor(0xff00ff);
+        for (a=0; a<actualCount; a++)
+        {
+            
+            FSeek(offsets[a] + Pos);
+            
+            if (a == 0)
+            {
+                char names[sizes[a]];
+                }
+            else
+            {
+                struct{
+                    ubyte tmo1[sizes[a]];
+                }animation;
+                }
+            }
+        align(catHeaderSize);
+        }
+    
+    else if (type == 5)
+    {
+        Printf("Effects \n");
+        SetBackColor(0xffffff);
+        for (e=0; e<actualCount; e++)
+        {
+            
+            FSeek(offsets[e] + Pos);
+            
+            if (e == 0)
+            {
+                char names[sizes[e]];
+                }
+            else
+            {
+                struct{
+                    ubyte eff[sizes[e]];
+                }effect;
+                }
+            }
+        align(catHeaderSize);
+        }
+    else if (type == 7)
+    {
+        Printf("Anim Object Visibility \n");
+        SetBackColor(0xff7f7f);
+        for (e=0; e<actualCount; e++)
+        {
+            
+            FSeek(offsets[e] + Pos);
+            
+            if (e == 0)
+            {
+                char names[sizes[e]];
+                }
+            else
+            {
+                struct{
+                    ubyte Vis[sizes[e]];
+                }objectVisibility;
+                }
+            }
+        align(catHeaderSize);
+        }
+    else if (type == 8)
+    {
+        Printf("Material\n");
+        SetBackColor(0xffff00);
+        for (mt=0;mt<contentCount;mt++)
+            {
+                if (i == 0)
+                {
+                    Pos2 = FTell();
+                    FSkip(260); //cat header
+                    struct{
+                        uint count;
+                        uint type;
+                        uint blockSize;
+                        uint unk;
+                        uint offsets[count];
+                        uint sizes[count];
+                        for (mat=0; mat<count; mat++)
+                        {
+                            if (mat == 0)
+                            {
+                                FSeek(Pos2 + offsets[mat] + 256);
+                                char textureNames[sizes[mat]];
+                                align(catHeaderSize);
+                            }
+                            else
+                            {
+                                FSeek(Pos2 + offsets[mat] + 256);
+                                char a[sizes[mat]];
+                                align(catHeaderSize);
+                                }
+                        }
+                    }material<optimize = false>;
+                }
+            }
+    }
+    else
+    {
+        struct{
+            ubyte data[contentSize - catHeaderSize];
+            }catData;
+        }
+    
+}cat <optimize = false>;
+
+struct cat Cat(CurPos);
+
+
+
+void align (int alignsize)
+{
+    local int padSize;
+    padSize = alignsize - (FTell() % alignsize);
+    if (padSize != alignsize)
+    {
+        FSkip(padSize);
+        }
+    };

@@ -1,0 +1,88 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+
+char magic[4];
+uint fileSize;
+
+float min[3];
+float max[3];
+
+uint unkvalues[11];
+
+float animationLength;
+float x,y,z,w;
+
+uint64 padding;
+
+
+struct{
+    local int pos = FTell();
+    char type[4];
+    uint size;
+    string name;
+    FSeek(pos + size);
+    
+}NAME<read = name, optimize = false>;
+
+struct{
+    local int pos = FTell();
+    char type[4];
+    uint size;
+    // Read children blocks
+    while (FTell() < (pos + size)) {
+        ReadBlock(1);
+    }
+    
+    FSeek(pos + size);
+    
+}CAML<optimize = false>;
+
+typedef struct{
+    local int pos = FTell();
+    char type[4];
+    uint size;
+    uint unk;
+    float animationLength;
+    
+    ushort frameCount;
+    ubyte unkFlag;
+    ubyte index;
+    uint unk4;
+    
+    struct{
+        float frame;
+        float X;
+        float unused;
+    }frames[frameCount]<read = Str("frame %.0f,value %.2f", frame, X)>;
+    
+    FSeek(pos + size);
+    
+}CAMF<optimize = false>;
+
+void ReadBlock(int level) {
+    local char blockID[5];
+    local int64 startPos = FTell();
+    
+    // Peek at block ID
+    ReadBytes(blockID, startPos, 4);
+    blockID[4] = 0;
+    
+    // Read appropriate structure based on ID
+    switch (blockID) {
+        case "CAMF": struct CAMF camf; break;
+        case "NAME": struct NAME name; break;
+        default: 
+            Printf("Unknown block: %s at 0x%LX\n", blockID, startPos);
+            break;
+    }
+}

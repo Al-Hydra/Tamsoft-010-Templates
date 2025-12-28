@@ -1,0 +1,55 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+
+//determine the endianness using the first value
+BigEndian();
+uint endianness <hidden = true>;
+if (endianness > 8196)
+{
+    LittleEndian();
+}
+
+FSeek(0);
+local int offsetarray[1024]; // max offsets
+local int count = 0;
+local int lastOffset = 0;
+struct{
+    while(lastOffset != -1)
+    {
+        int offset;
+        offsetarray[count++] = offset;
+        lastOffset = offset;
+    }
+}offsets;
+
+
+local int dataSize;
+local int i;
+
+for (i=0; offsetarray[i] != -1; i++)
+{
+    FSeek(offsetarray[i]);
+    
+    if (offsetarray[i+1] == -1)
+    {
+        dataSize = FileSize() - offsetarray[i];
+        }
+    else
+    {
+        dataSize = offsetarray[i+1] - offsetarray[i];
+        }
+    struct{
+        ubyte data[dataSize];
+    }data;
+    
+}

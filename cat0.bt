@@ -1,0 +1,111 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+local uint CurPos = 0;
+local uint type = 0;
+local uint iterRel = 0;
+local uint Pos2 = 0;
+FSkip(0);
+
+CurPos = FTell();
+local int i, f, a, m, u, e, t, mm, mt,mat;
+local uint nameOffset;
+local uint contentOffset;
+local uint nameSize;
+local uint modelSize;
+local uint conSize;
+typedef struct(uint Pos)
+{
+    local uint i;
+    SetBackColor(0xaf0000);
+    uint flags;
+    uint subCatCount;
+    uint catType;
+    
+    uint offsets[subCatCount];
+    uint sizes[subCatCount];
+    uint types[subCatCount];
+    uint subContentCount[subCatCount];
+
+    for (i=0; i<subCatCount; i++)
+    {
+        contentOffset = offsets[i];
+        conSize = sizes[i];
+        FSeek(contentOffset + Pos);
+        Pos2 = FTell();
+        struct subCat SubCat(Pos2, flags);
+        FSeek(Pos2);
+        }
+    
+}cat <optimize = false>;
+    
+
+typedef struct(uint Pos, uint parentFlags)
+{
+    local uint i;
+    SetBackColor(0xaf0000);
+    uint flags;
+    Printf("subcat flags = %d \n", flags);
+    uint subCatCount;
+    uint catType;
+    uint64 headerSize;
+    uint offsets[subCatCount];
+    uint sizes[subCatCount];
+
+
+    if (parentFlags & 2)
+    {
+        uint nameOffsets[subCatCount];
+    }
+    
+    for (i=0; i<subCatCount; i++)
+    {
+        contentOffset = offsets[i];
+        conSize = sizes[i];
+        FSeek(contentOffset + Pos);
+        Pos2 = FTell();
+        if (catType == 0 && headerSize > 32 && flags & 1 && parentFlag != 3)
+        {
+            struct cat MainCat(Pos2);
+        }
+        else
+        {
+            struct{
+                ubyte data[conSize];
+            }data;
+            if (parentFlags & 2)
+            {
+                FSeek(nameOffsets[i] + Pos);
+                struct{
+                    string name;
+                    }name;
+                }
+        }
+        FSeek(Pos2);
+        }
+    
+}subCat;
+
+struct cat Cat(CurPos);
+
+
+
+void align (int alignsize)
+{
+    local int padSize;
+    padSize = alignsize - (FTell() % alignsize);
+    if (padSize != alignsize)
+    {
+        FSkip(padSize);
+        }
+    };

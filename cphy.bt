@@ -1,0 +1,107 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+char magic[4];
+uint version;
+
+if (version == 10003)
+{
+
+    uint count;
+    uint unk2;
+    uint unk2;
+    uint unk2;
+    
+    align(16);
+    
+    struct{
+        uint parentBoneHash;
+        uint BoneHash;
+        float data[21];
+    }idk[count];
+    
+    struct EXT External;
+    
+}
+
+else if (version == 10004){
+    
+    uint count;
+    uint unk1;
+    uint unk2;
+    uint unk3;
+    align(16);
+    
+    struct joint Joint;
+    struct parentjoint ParentJoint;
+    struct invMass Mass;
+
+
+}
+
+typedef struct{
+    uint64 unk;
+    uint64 unk;
+    string jointHash;
+    uint unkHash;
+    uint unk4;
+    uint unk5;
+    ushort unk6;
+    uint64 unk7;
+    uint unk8;
+}joint;
+
+
+typedef struct{
+    string parentHash;
+    ushort unkHash;
+    ushort unk1;
+    ubyte unk2;
+    uint unk3;
+    uint unk4;
+    ushort unk5;
+    uint64 unk6;
+    ushort unk7;
+    uint64 unk8;
+    uint64 unk9;
+}parentjoint;
+
+typedef struct{
+    string invMass;
+    ushort unkHash;
+    ushort unk1;
+    uint unk2;
+    uint unk3;
+    uint unk4;
+    uint unk5;
+    uint64 unk6;
+}invMass;
+
+
+void align (int alignsize)
+    {
+        local int padSize;
+        padSize = alignsize - (FTell() % alignsize);
+        if (padSize != alignsize)
+        {
+            FSkip(padSize);
+            }
+        };
+        
+        
+typedef struct{
+    char magic[4];
+    uint count;
+    uint64 size;
+}EXT;

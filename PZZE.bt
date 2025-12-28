@@ -1,0 +1,22 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+char magic[4];
+char fileFormat[4];
+
+uint64 decompressSize;
+uint64 dataOffset;
+
+FSeek(dataOffset);
+ubyte compressedData[FileSize() - FTell()];

@@ -1,0 +1,1014 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: bum.bt
+//   Authors: Al-Hydra
+//   Version: 2.0
+//   Purpose: Parse BUM files for honey parade games
+//  Category: Game
+// File Mask: *.bum
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+// Global version tracker
+local uint g_fileVersion = 100;
+
+typedef struct {
+    char id[4];
+    uint32 blockSize; // Size from start of block to end
+    local int64 blockEnd = FTell() + blockSize - 8;
+} BlockHeader;
+
+// Forward declarations
+void ReadBlock(int level);
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint version;
+    uint unk2;
+    uint totalVertexCount;
+    float scale;
+    
+    // Set global version
+    g_fileVersion = version;
+    Printf("BUM Version: %d\n", version);
+    
+    FSeek(endPos);
+} VER;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    // Read fixed-length string
+    string name;
+    
+    FSeek(endPos);
+} NAME<read = name>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    int32 parentIndex;
+    FSeek(endPos);
+} PARE;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    float min[3];
+    float max[3];
+    FSeek(endPos);
+} BBOX;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    float min[3];
+    float max[3];
+    FSeek(endPos);
+} AABB;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    float translation[3];
+    FSeek(endPos);
+} TRNS;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    float rotation[4];
+    
+    Printf("ROTATION SPOTTED \n");
+    
+    FSeek(endPos);
+} ROTQ;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint32 boneCount;
+    Printf("bone count = %d \n",boneCount);
+    if (boneCount > 0) {
+        uint16 boneIndices[boneCount];
+    }
+    
+    FSeek(endPos);
+    
+} BLEB;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint32 unk1;
+    uint32 meshIndex;
+    FSeek(endPos);
+} DRWP;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    struct NAME name;
+    
+    // Version-specific handling
+    if (g_fileVersion >= 200) {
+        // BUM v2 format - read children blocks
+        while (FTell() < endPos) {
+            ReadBlock(1);
+        }
+    } else {
+        // BUM v1 format - structured layout
+        struct BBOX bbox;
+        struct NSTA nestedBlocks;
+        
+        local uint flags = nestedBlocks.flags;
+        
+        struct PARE parent;
+        
+        if (flags & 1) {
+            struct TRNS translation;
+        }
+        
+        if (flags & 0x100) {
+            struct PIVO pivot;
+        }
+        
+        if (flags & 0x1000) {
+            struct GenericBlock visibility;
+        }
+        
+        if (flags & 0x800) {
+            struct BLEB boneList;
+            struct BLOE boneCoordinates(boneList.boneCount);
+        }
+        
+        if (flags & 0x8000) {
+            struct DRWP meshInfo;
+        }
+    }
+    
+    FSeek(endPos);
+} NODE<read = name.name>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    int parent;
+    int childCount;
+    float position[3];
+    float scale[3];
+    float rotation[4];
+    float unk[3];
+    FSeek(endPos);
+} NDATH;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    float m00, m01, m02, m03;
+    float m10, m11, m12, m13;
+    float m20, m21, m22, m23;
+    float m30, m31, m32, m33;
+    FSeek(endPos);
+} SKDBH;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint flags;
+    
+    if (flags & 0x4000) {
+        Printf("has parent \n");
+    }
+    
+    if (flags & 1) {
+        Printf("has translation \n");
+    }
+    
+    if (flags & 0x100) {
+        Printf("has PIVO \n");
+    }
+    
+    if (flags & 0x800) {
+        Printf("has bone list \n");
+    }
+    if (flags & 0x1000) {
+        Printf("has Visibility \n");
+    }
+    if (flags & 0x8000) {
+        Printf("has mesh \n");
+    }
+    
+    FSeek(endPos);
+} NSTA;
+
+typedef struct(byte hasWeights) {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint8 vertexFlags;
+    uint8 vertexFlags2;
+    uint16 vertexCount;
+    
+    struct{
+        if (vertexFlags & 1) {
+            float position[3];
+        }
+        if (vertexFlags & 2) {
+            float normals[3];
+        }
+        if (vertexFlags & 8) {
+            if (vertexFlags2 & 0x20) {
+                float UVs[2];
+            }
+            else {
+                hfloat UVs[2];
+            }
+        }
+        if (vertexFlags & 4) {
+            ubyte Colors[4];
+        }
+        if (hasWeights) {
+            ubyte weights[8];
+        }
+    }vertices[vertexCount];
+    
+    FSeek(endPos);
+} ARAY;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint vertexCount;
+    ushort vertexSize;
+    ushort vertexFlags;
+    
+    if (g_fileVersion > 201) {
+        struct{
+            if (vertexFlags & 1) {
+                float position[3];
+            }
+            if (vertexFlags & 64) {
+                ubyte boneIDs[4];
+            }
+            if (vertexFlags & 128) {
+                ubyte weights[4];
+            }
+            if (vertexFlags & 2) {
+                float normals[3];
+            }
+            if (vertexFlags & 4) {
+                float UV0[2];
+            }
+            if (vertexFlags & 256) {
+                float UV1[2];
+            }
+            if (vertexFlags & 8) {
+                ubyte color[4];
+            }
+            if (vertexFlags & 16) {
+                float tangents[3];
+            }
+            if (vertexFlags & 32) {
+                float binormals[3];
+            }
+        }vertices[vertexCount];
+    }
+    else {
+        struct{
+            if (vertexFlags & 1) {
+                float position[3];
+            }
+            if (vertexFlags & 2) {
+                float normals[3];
+            }
+            if (vertexFlags & 4) {
+                float UV0[2];
+            }
+            if (vertexFlags & 8) {
+                ubyte color[4];
+            }
+            if (vertexFlags & 64) {
+                ubyte boneIDs[4];
+                ubyte weights[4];
+            }
+            if (vertexFlags & 256) {
+                float UV1[2];
+            }
+        }vertices[vertexCount];
+    }
+    
+    FSeek(endPos);
+} VERT;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    float x,y,z;
+    FSeek(endPos);
+} PIVO;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint32 boneCount;
+    if (boneCount > 0) {
+        uint32 boneIds[boneCount];
+    }
+    FSeek(endPos);
+} BLES;
+
+typedef struct(uint boneCount) {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    struct{
+        float row1[4];
+        float row2[4];
+        float row3[4];
+        float row4[4];
+    }boneMatrix[boneCount];
+    
+    FSeek(endPos);
+} BLOE;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint32 materialIndex;
+    FSeek(endPos);
+} SMAT;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint parentBoneIndex;
+    uint materialIndex;
+    FSeek(endPos);
+} MESP;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    ushort count;
+    ushort index[count];
+    FSeek(endPos);
+} SBID;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    if (g_fileVersion >= 200) {
+        // BUM v2 format
+        uint unk;
+        //Printf("unk value %d \n", unk);
+        uint count;
+        ushort faces[count];
+    } else {
+        // BUM v1 format
+        byte faceFlag;
+        byte vertBufferIndex;
+        uint16 indexCount;
+        
+        if (indexCount > 0) {
+            struct{
+                ushort f1;
+                ushort f2;
+                ushort f3;
+            }faces[indexCount / 3];
+        }
+    }
+    
+    FSeek(endPos);
+} DRWA;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    if (g_fileVersion >= 200) {
+        // BUM v2 format
+        local byte hasWeights = 0;
+        struct NAME name;
+        
+        local char blockID[4];
+        local int64 startPos;
+        
+        // Read children blocks
+        while (FTell() < endPos) {
+            startPos = FTell();
+            ReadBytes(blockID, startPos, 4);
+            switch (blockID) {
+                case "MESP": struct MESP meshParent; break;
+                case "SMAT": struct SMAT material; break;
+                case "SBID": struct SBID boneList; break;
+                case "VERT": struct VERT vertexBuffer; break;
+                case "DRWA": struct DRWA faceBuffer; break;
+                case "AABB": struct AABB boundingBox; break;
+                default:
+                    struct GenericBlock block; break;
+            }
+        }
+    } else {
+        // BUM v1 format
+        local byte hasWeights = 0;
+        struct BBOX bbox;
+        
+        local char blockID[4];
+        local int64 startPos;
+        
+        // Read children blocks
+        while (FTell() < endPos) {
+            startPos = FTell();
+            ReadBytes(blockID, startPos, 4);
+            switch (blockID) {
+                case "SMAT": SMAT material; break;
+                case "BLES": BLES boneList; hasWeights = 1; break;
+                case "DRWA": DRWA faceBuffer; break;
+                default:
+                    struct GenericBlock block; break;
+            }
+        }
+    }
+    
+    FSeek(endPos);
+} MESH<read = (g_fileVersion >= 200 ? name.name : "")>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    struct NAME name;
+    struct BBOX bbox;
+    
+    local byte hasWeights = 0;
+    
+    local char blockID[4];
+    local int64 startPos;
+    
+    // Read children blocks
+    while (FTell() < endPos) {
+        startPos = FTell();
+        ReadBytes(blockID, startPos, 4);
+        switch (blockID) {
+            case "MESH":
+                MESH mesh;
+                if (mesh.hasWeights) {
+                    hasWeights = 1;
+                }
+                break;
+            case "ARAY": ARAY vertexBuffer(hasWeights); break;
+            default:
+                Printf("Unknown Model Block: %s at 0x%LX\n", blockID, startPos);
+                struct GenericBlock block; break;
+        }
+    }
+    FSeek(endPos);
+} PART<read = name.name>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    local int strLen = endPos - FTell();
+    if (strLen > 0) {
+        char textureName[strLen];
+    }
+    FSeek(endPos);
+} STEX;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    // Read children blocks
+    while (FTell() < endPos) {
+        ReadBlock(1);
+    }
+    FSeek(endPos);
+} LAYE;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    struct NAME name;
+    
+    // Read children blocks
+    while (FTell() < endPos) {
+        ReadBlock(1);
+    }
+    FSeek(endPos);
+} MATR<read=name.name>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    local int i;
+    
+    uint16 paramCount;
+    uint16 samplerCount;
+    
+    struct NAME name;
+    struct NAME path;
+
+    // Read child blocks (params and samplers)
+    for (i=0;i<paramCount; i++) {
+        struct SFPR param;
+    }
+    
+    for (i=0;i<samplerCount; i++) {
+        struct SAMP sampler;
+    }
+    
+    struct SRST sourceDestination;
+    
+} MATS;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    string name;
+    
+    FSeek(endPos);
+    
+} SNAM <read = name>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    short source;
+    short destination;
+    FSeek(endPos);
+    
+} SRST;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    local int i;
+    //sampler name
+    ReadBlock(1);
+    // texture name
+    ReadBlock(1);
+    
+    if (g_fileVersion < 200)
+    {
+        uint settingsCount;   
+    }
+    
+    // Read children blocks
+    while (FTell() < endPos) {
+        ReadBlock(1);
+    }
+    
+    FSeek(endPos);
+    
+} SAMP;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint valueCount;
+    float values[valueCount];
+    string Name;
+    FSeek(endPos);
+} SFPR<read = Name>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    ubyte flag1,flag2,flag3,flag4;
+    uint unk;
+    FSeek(endPos);
+} SAPR;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    string textureName;
+    
+    FSeek(endPos);
+} TXFM<read = textureName>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    // Read children blocks
+    while (FTell() < endPos) {
+        ReadBlock(1);
+    }
+    FSeek(endPos);
+} MODL;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    // Read children blocks
+    while (FTell() < endPos) {
+        ReadBlock(1);
+    }
+    FSeek(endPos);
+} ANIM;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    local uint boneIndex = 0;
+    
+    struct NAME name;
+    struct MPRA motionInfo;
+    struct FCTN boneList;
+    struct MFCD2 curves[motionInfo.curveCount];
+    
+    FSeek(endPos);
+} ANI3;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    
+    struct NAME motionName;
+    struct FCTN boneList;
+    struct MPRA motionInfo;
+    struct MFAT curveOffsets(motionInfo.curveCount);
+    struct MFCD curves(motionInfo.curveCount);
+    // Read children blocks
+    while (FTell() < endPos) {
+        ReadBlock(1);
+    }
+    FSeek(endPos);
+} MOTI;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    if (g_fileVersion >= 200)
+    {
+        uint zero;
+        uint animLength;
+        ushort maxIndex;
+        ushort curveCount;
+    }
+    else
+    {
+        uint unk;
+        float animLength;
+        uint curveCount;
+    }
+    
+    FSeek(endPos);
+} MPRA;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    ushort boneCount;
+    
+    if (g_fileVersion >= 200)
+    {
+        struct{
+            ubyte nameLength;
+            char name[nameLength-1];
+        }bones[boneCount]<optimize = false,read = name>;
+    }
+    else
+    {
+        struct{
+            ubyte nameLength;
+            char name[nameLength];
+        }bones[boneCount]<optimize = false,read = name>;
+    }
+    
+    FSeek(endPos);
+} FCTN;
+
+typedef struct(uint curveCount) {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    uint offsets[curveCount];
+    
+    FSeek(endPos);
+} MFAT;
+
+typedef struct(uint curveCount) {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    local int i = 0;
+    local string curveInfo;
+    
+    struct{
+        if (g_fileVersion < 200)
+        {
+            ushort unk1;
+            byte curveType;
+            byte multiFrameFlag;
+            ushort frameCount;
+            
+            curveInfo = "(" + parentof(parentof(this)).boneList.bones[i].name + ")";
+            
+            if (curveType == 1) { //location
+                curveInfo += " location";
+                struct{
+                    hfloat frame;
+                    hfloat X;
+                    hfloat Y;
+                    hfloat Z;
+                }values[frameCount];
+            }
+            else if (curveType == 2) { //rotation
+                curveInfo += " rotation";
+                struct{
+                    hfloat frame;
+                    hfloat X;
+                    hfloat Y;
+                    hfloat Z;
+                    hfloat W;
+                }values[frameCount];
+            }
+            else if (curveType == 3) { //scale
+                curveInfo += " scale";
+                struct{
+                    hfloat frame;
+                    hfloat X;
+                    hfloat Y;
+                    hfloat Z;
+                }values[frameCount];
+            }
+            else if (curveType == 4) { //visibility
+                curveInfo += " visibility";
+                struct{
+                    hfloat frame;
+                    hfloat visibility;
+                }values[frameCount];
+            }
+            else if (curveType == 5) { //UV
+                curveInfo += " material";
+                struct{
+                    hfloat frame;
+                    hfloat offsetU,offsetV,scaleU,scaleV;
+                }values[frameCount];
+            }
+            else {
+                Printf("UNKNOWN CURVE (%d), index %d \n", curveType, i);
+            }
+            i++;
+        }
+        else
+        {
+            byte curveType;
+            byte multiFrameFlag;
+            ushort frameCount;
+            
+            curveInfo = "(" + parentof(parentof(this)).boneList.bones[i].name + ")";
+            
+            if (curveType == 1) { //location
+                curveInfo += " location";
+                struct{
+                    hfloat frame;
+                    hfloat X;
+                    hfloat Y;
+                    hfloat Z;
+                }values[frameCount];
+            }
+            else if (curveType == 2) { //rotation
+                curveInfo += " rotation";
+                struct{
+                    hfloat frame;
+                    hfloat X;
+                    hfloat Y;
+                    hfloat Z;
+                    hfloat W;
+                }values[frameCount];
+            }
+            else if (curveType == 3) { //scale
+                curveInfo += " scale";
+                struct{
+                    hfloat frame;
+                    hfloat X;
+                    hfloat Y;
+                    hfloat Z;
+                }values[frameCount];
+            }
+            else if (curveType == 4) { //visibility
+                curveInfo += " visibility";
+                struct{
+                    hfloat frame;
+                    hfloat visibility;
+                }values[frameCount];
+            }
+            else if (curveType == 5) { //UV
+                curveInfo += " material";
+                struct{
+                    hfloat frame;
+                    hfloat offsetU,offsetV,scaleU,scaleV;
+                }values[frameCount];
+            }
+            else {
+                Printf("UNKNOWN CURVE (%d), index %d \n", curveType, i);
+            }
+        i++;
+        }
+    }curve[curveCount]<optimize = false>;
+    
+    FSeek(endPos);
+} MFCD<optimize = false>;
+
+
+typedef struct{
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+
+    byte curveIndex;
+    byte interpolationFlag;
+    ushort curveType;
+    uint frameCount;
+    ushort boneIndex;
+    ushort materialIndex;
+    
+    local string curveInfo = "Bone (" + parentof(this).boneList.bones[boneIndex].name + "";
+    curveInfo = "[Material] (" + parentof(this).boneList.bones[materialIndex].name + ")";
+    
+    
+    if (curveType == 2) { //2 values ?
+        curveInfo += " 2D Vector";
+        struct{
+            ushort frame;
+            ushort unk;
+            float x,y;
+        }values[frameCount];
+    }
+    
+    if (curveType == 4) { //euler
+        curveInfo += " 3D Vector";
+        struct{
+            ushort frame;
+            ushort unk;
+            float x,y,z;
+        }values[frameCount];
+    }
+    
+    if (curveType == 5) { //quaternion
+        curveInfo += " Quaternion";
+        struct{
+            ushort frame;
+            ushort unk;
+            float x,y,z,w;
+        }values[frameCount];
+    }
+    
+    
+    if (curveIndex == 0)
+    {
+       curveInfo += " [Position]";
+    }
+    if (curveIndex == 1)
+    {
+       curveInfo += " [Scale]";
+    }
+    if (curveIndex == 2)
+    {
+       curveInfo += " [Rotation]";
+    }
+    
+    if (curveIndex == 3)
+    {
+       curveInfo += " [Visibility]";
+    }
+    if (curveIndex == 4)
+    {
+       curveInfo += " [Material Red]";
+    }
+    if (curveIndex == 5)
+    {
+       curveInfo += " [Material Green]";
+    }
+    if (curveIndex == 6)
+    {
+       curveInfo += " [Material Blue]";
+    }
+    
+    FSeek(endPos);
+} MFCD2<optimize = false, read = curveInfo>;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    ushort count;
+    ushort index[count];
+    FSeek(endPos);
+} DBPL;
+
+typedef struct {
+    BlockHeader header;
+    local int64 endPos = header.blockEnd;
+    
+    // Generic block - just read data
+    if (endPos > FTell()) {
+        byte data[endPos - FTell()];
+    }
+} GenericBlock;
+
+void ReadBlock(int level) {
+    local char blockID[5];
+    local int64 startPos = FTell();
+    
+    // Peek at block ID
+    ReadBytes(blockID, startPos, 4);
+    blockID[4] = 0;
+    
+    // Read appropriate structure based on ID
+    switch (blockID) {
+        case "VER.": VER version; break;
+        case "BBOX": BBOX bbox; break;
+        case "AABB": AABB aabb; break;
+        case "NODE": NODE node; break;
+        case "NAME": NAME name; break;
+        case "NDAT": NDATH nodeData; break;
+        case "SKDB": SKDBH skeletonData; break;
+        case "PARE": PARE pare; break;
+        case "TRNS": TRNS trns; break;
+        case "ROTQ": ROTQ rotq; break;
+        case "BLEB": BLEB bleb; break;
+        case "DRWP": DRWP drwp; break;
+        case "PART": PART part; break;
+        case "ARAY": ARAY aray; break;
+        case "VERT": VERT vertexBuffer; break;
+        case "MESH": MESH mesh; break;
+        case "BLES": BLES bles; break;
+        case "SMAT": SMAT smat; break;
+        case "MESP": MESP mesp; break;
+        case "SBID": SBID sbid; break;
+        case "DRWA": DRWA drwa; break;
+        case "PIVO": PIVO pivo; break;
+        case "MODL": MODL modl; break;
+        case "ANIM": ANIM anim; break;
+        case "ANI3": ANI3 anim; break;
+        case "MOTI": MOTI moti; break;
+        case "FCTN": FCTN fctn; break;
+        case "MFCD": MFCD mfcd; break;
+        case "MATR": MATR matr; break;
+        case "LAYE": LAYE laye; break;
+        case "STEX": STEX stex; break;
+        case "MATS": MATS mats; break;
+        case "SAMP": SAMP samp; break;
+        case "SFPR": SFPR sfpr; break;
+        case "DBPL": DBPL deformBones; break;
+        case "NSTA": NSTA nsta; break;
+        case "BLOE": BLOE bloe; break;
+        case "SNAM": SNAM shaderName; break;
+        case "SAPR": SAPR samplerFlags; break;
+        case "TXFM": TXFM texture; break;
+        default: 
+            Printf("Unknown block: %s at 0x%LX\n", blockID, startPos);
+            GenericBlock generic;
+            break;
+    }
+}
+
+// Main file structure
+struct BUMFile {
+    char magic[4]; // ".BUM"
+    uint32 fileSize;
+    
+    // Read all root blocks
+    while (!FEof()) {
+        ReadBlock(0);
+    }
+} file;

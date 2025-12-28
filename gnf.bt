@@ -1,0 +1,56 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+char magic[4];
+
+uint dataOffset;
+ubyte version;
+ubyte textureCount;
+ushort alignment;
+uint size;
+
+struct{
+    uint textureOffset;
+    ushort unk;
+    ushort unk2;
+    ushort unk3;
+    ushort unk4;
+    ushort unk5;
+    ushort unk6;
+    uint unk7;
+    uint unk8;
+    uint unk9;
+    uint textureSize;
+    }textureHeaders[textureCount];
+
+FSkip(176);
+
+local int i;
+local uint offset;
+local uint ddsSize;
+local uint Pos = FTell();
+
+for (i=0;i<textureCount;i++)
+{
+
+    offset = textureHeaders[i].textureOffset + Pos;
+    
+    ddsSize = textureHeaders[i].textureSize;
+    
+    FSeek(offset);
+    struct{
+            ubyte Data[ddsSize];
+        }DDS;
+    
+    }

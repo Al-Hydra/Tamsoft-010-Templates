@@ -1,0 +1,32 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+
+ushort fileCount;
+
+
+local uint pos;
+struct{
+    ushort type;
+    uint fileOffset;
+    uint fileSize;
+    uint fileIndex;
+    string fileName;
+    
+    pos = FTell();
+    FSeek(fileOffset);
+    ubyte data[fileSize];
+    FSeek(pos);
+    
+    FSkip(64 - (14 + sizeof(fileName)));
+    
+}files[fileCount] <optimize = false, read = fileName>;

@@ -1,0 +1,51 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+uint dataOffset;
+
+uint count;
+uint fileSize;
+
+struct{
+    uint offset;
+    }Offsets[count] <read = offset>;
+
+
+local uint i;
+local uint offset;
+local uint dataPos = FTell();
+local uint ddsSize = 0;
+for (i =0; i<count; i++)
+{
+    if (i != count - 1)
+    {
+        offset = Offsets[i].offset + dataPos;
+        
+        ddsSize = Offsets[i+1].offset - Offsets[i].offset;
+        
+        FSeek(offset);
+        struct{
+                ubyte Data[ddsSize];
+            }DDS;
+    }
+    else
+    {
+        offset = Offsets[i].offset + dataPos;
+        ddsSize = FileSize() - offset;
+        FSeek(offset);
+        struct{
+                ubyte Data[ddsSize];
+            }DDS;
+        }
+}

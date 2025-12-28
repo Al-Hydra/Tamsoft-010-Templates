@@ -1,0 +1,82 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+
+LittleEndian();
+
+char magic[4];
+uint offset;
+uint flag1;
+float scale;
+
+
+uint framesOffset;
+
+align(16);
+uint unk;
+uint boneHashesOffset;
+uint pointerCount;
+uint pointerOffset;
+uint keyframeCount;
+uint keyframeOffset;
+align(16);
+
+FSeek(framesOffset);
+ushort frameCount;
+ushort boneCount;
+
+FSeek(boneHashesOffset);
+uint hashes[boneCount];
+
+
+FSeek(pointerOffset);
+struct{
+    uint startFrame;
+    uint frameCount;
+    ushort lastFrame;
+    ushort lastFrame;
+}offsets[pointerCount];
+
+
+FSeek(keyframeOffset);
+
+local uint i, f;
+local uint fOffset;
+local uint count;
+
+
+FSeek(keyframeOffset);
+struct
+{
+    for (i=0; i<pointerCount;i++)
+    {
+        FSeek(keyframeOffset + offsets[i].startFrame * 4);
+        count = offsets[i].frameCount;
+    
+        for (f=0; f<count;f++)
+        {
+            struct
+            {
+                ushort frame;
+                short value;
+            }keyframe <read = Str("%d, %f", frame, value / 1000.0)>;
+        }
+    }
+}keyframes;
+
+
+void align (int alignsize)
+{
+    local int padSize;
+    padSize = alignsize - (FTell() % alignsize);
+    FSkip(padSize);
+    };

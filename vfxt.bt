@@ -1,0 +1,41 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+
+char magic[4];
+uint count;
+uint textureCount;
+
+struct{
+    string type;
+    uint texChunkSize;
+    char Hash[4];
+    uint hashLength;
+    uint64 hashValue;
+    char textureFormat[4];
+    uint ddsSize;
+    ubyte ddsData[ddsSize];
+    align(4);
+    uint a1;
+    uint a1;
+    uint a1;
+}textures[textureCount]<optimize = false>;
+
+void align (int alignsize)
+{
+    local int padSize;
+    padSize = alignsize - (FTell() % alignsize);
+    if (padSize != alignsize)
+    {
+        FSkip(padSize);
+    }
+};

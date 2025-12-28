@@ -1,0 +1,64 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+
+char magic[4];
+
+uint unk;
+ushort flag1;
+ushort flag2;
+uint unk;
+
+struct BBox BoundingBox1;    
+
+align(16);
+
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+float unk;
+
+uint animCount;
+uint someOffset;
+uint unk;
+uint unk;
+uint unk;
+uint unk;
+uint nameOffset;
+uint unk;
+uint unk;
+uint unk;
+uint framesOffset;
+
+
+typedef struct{
+    float min[3];
+    float max[3];
+}BBox;
+
+void align (int alignsize)
+{
+    local int padSize;
+    padSize = alignsize - (FTell() % alignsize);
+    
+    FSkip(padSize);
+    
+    };

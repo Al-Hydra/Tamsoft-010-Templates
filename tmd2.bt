@@ -1,0 +1,531 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: HydraBladeZ
+//   Version: v1.0
+//   Purpose: 
+//  Category: 
+// File Mask: tmd2
+//  ID Bytes: 74 6D 64 30
+//   History: 
+//------------------------------------------------
+
+#define TMD2
+
+LittleEndian();
+
+SetBackColor(0xFF0000);
+char magic[4];
+
+ubyte unk;
+ubyte unk;
+ushort modelFlags;
+
+if (modelFlags & 1)
+{
+    Printf("modelFlags & 0x1 \n");    
+}
+
+if (modelFlags & 2)
+{
+    Printf("modelFlags & 0x2 Has Position\n");    
+}
+if (modelFlags & 4)
+{
+    Printf("modelFlags & 0x4 Has Normals\n");    
+}
+if (modelFlags & 8)
+{
+    Printf("modelFlags & 0x8 Has tangents and binormals\n");    
+}
+if (modelFlags & 0x10)
+{
+    Printf("modelFlags & 0x10 Has UV0\n");    
+}
+if (modelFlags & 0x20)
+{
+    Printf("modelFlags & 0x20 Has UV1\n");    
+}
+if (modelFlags & 0x40)
+{
+    Printf("modelFlags & 0x40 Has UV2\n");    
+}
+if (modelFlags & 0x80)
+{
+    Printf("modelFlags & 0x80 Has Color\n");    
+}
+
+if (modelFlags & 0x100)
+{
+    Printf("modelFlags & 0x100 Has normals 2\n");    
+}
+
+if (modelFlags & 0x200)
+{
+    Printf("modelFlags & 0x200 Has color 2\n");    
+}
+
+if (modelFlags & 0x400)
+{
+    Printf("modelFlags & 0x400 Has Weights\n");    
+}
+
+if (modelFlags & 0x800)
+{
+    Printf("modelFlags & 0x800 Has uint faces\n");    
+}
+
+if (modelFlags & 0x1000)
+{
+    Printf("modelFlags & 0x1000 Has uv and weights encoding \n");    
+}
+
+if (modelFlags & 0x2000)
+{
+    Printf("modelFlags & 0x2000 Has bones\n");    
+}
+
+if (modelFlags & 0x4000)
+{
+    Printf("modelFlags & 0x4000 has unk64\n");    
+}
+if (modelFlags & 0x8000)
+{
+    Printf("modelFlags & 0x8000 has 4 extra weights\n");
+}
+
+ushort b;
+ushort fileVersion <format = hex>;
+ushort offsetsStartOffset;
+short frameCount;
+typedef struct{
+    float min[3];
+    float max[3];
+}BBox;
+
+struct BBox BoundingBox1;    
+uint64 modelInfoOffset;
+uint a;
+uint subMeshEntriesOffset;
+uint materialsOffset;
+uint shaderParamsOffset;
+uint TextOffset;
+uint framesOffset;
+uint subMeshTrianglesInfo;
+uint trianglesOffset;
+uint64 texturesOffset;
+uint matTexturesOffset;
+uint verticesOffset;
+uint64 boundingBoxesOffset;
+uint mainMeshCount;
+uint64 unk;
+uint subMeshEntriesCount;
+uint matCount;
+uint shaderParamsCount;
+uint afterImageValue;
+uint keyframeCount;
+uint subMeshCount;
+uint trianglesCount;
+uint64 textureCount;
+uint matTexCount;
+uint vertexCount;
+if (modelFlags & 0x2000)
+{
+    uint indexTablesOffset;
+    uint tableIndicesOffset;
+    uint boneMatrixOffset;
+    uint boneParentOffset;
+    uint boneIndexTablesCount;
+    uint tableIndicesCount;
+    uint boneCount;
+    uint totalBoneCount;
+    uint boneRotationInfoOffset;
+    uint boneHierarchyOffset;
+}
+Printf("submesh count = %d \n", subMeshCount);
+
+
+local uint currentPos;
+
+currentPos = FTell();
+FSeek(modelInfoOffset);
+local uint modelPos;
+local uint subMeshPos;
+local int subA;
+local int triangleSize = 2;
+
+if (modelFlags & 0x800)
+{
+    triangleSize = 4;
+}
+
+struct{
+    local string nameString = "";
+    SetBackColor(0xFFFFFF);
+    struct BBox BoundingBox2;
+    ushort entriesCount;
+    ubyte hashFlag;
+    ubyte nameFlag;
+    uint entryStart;
+    int nameStartOffset;
+    uint hash;
+    uint unk1;    
+    modelPos = FTell();
+    if (nameFlag & 4)
+    {
+        FSeek(TextOffset + nameStartOffset);
+        string name;
+        nameString = name;
+        FSeek(modelPos);
+    }
+    subA = 0;
+    struct{
+        SetBackColor(0x707F00);
+        local string entryTypeString;
+        FSeek(subMeshEntriesOffset + (entryStart * 2) + (subA * 2));
+        ubyte idx1;
+        ubyte entryType;
+        subA++;
+        if (entryType == 0x60)
+        {
+            entryTypeString = Str("Material_%d", idx1);
+        }
+         else if (entryType == 0x40)
+        {
+            entryTypeString = Str("IndexTable_%d", idx1);
+        }
+        else if (entryType == 0x30)
+        {
+            entryTypeString = Str("SubMesh_%d", idx1);
+            subMeshPos = FTell();
+            FSeek(subMeshTrianglesInfo + (idx1 * 8));
+            uint meshTrianglesCount;
+            uint meshTrianglesOffset;
+            
+            
+            FSeek(trianglesOffset + (meshTrianglesOffset * triangleSize * 3));
+            if (modelFlags & 0x800)
+            {
+                struct{
+                    SetBackColor(0x207F00);
+                    uint v1;
+                    uint v2;
+                    uint v3;
+                }triangle[meshTrianglesCount];
+            }
+            else
+            {
+                struct{
+                    SetBackColor(0x207F00);
+                    ushort v1;
+                    ushort v2;
+                    ushort v3;
+                }triangle[meshTrianglesCount];
+            }
+            FSeek(subMeshPos);
+        }
+        else
+        {
+            entryTypeString = Str("unk_%d", idx1);    
+        }
+    }entries[entriesCount] <optimize = false, read =entryTypeString>;
+    
+    FSeek(modelPos);
+}Models[mainMeshCount] <optimize = false, read = nameString>;
+
+currentPos = FTell();
+
+local uint matOffset;
+//material data
+FSeek(materialsOffset);
+struct{
+    SetBackColor(0x00FFFF);
+    uint hash;
+    char shaderID[4];
+    ushort startIndex;
+    ushort count;
+    ushort paramStart;
+    ushort paramCount;
+    int unk;
+    
+    matOffset = FTell();
+    FSeek(shaderParamsOffset + (paramStart * 8));
+    //double Params[paramCount];
+    struct{
+        FSkip(4);
+        float value;
+    }Params[paramCount] <optimize = false, read = value>;
+    FSeek(matOffset);
+}materials[matCount] <optimize = false>;
+
+
+FSeek(framesOffset);
+struct{
+    ushort frame;
+    ushort flags;
+    float value;
+    
+}materialAnimation[keyframeCount]<read= Str("%d, %d, %f", frame, flags, value)>;
+
+
+//texture data
+FSeek(texturesOffset);
+    
+struct{
+    SetBackColor(0x00007F);
+    uint hash;
+    ushort index;
+    ushort width;
+    ushort height;
+    ushort flag;
+}textures[textureCount];
+
+//Material Texture info
+FSeek(matTexturesOffset);
+struct{
+    SetBackColor(0x70204F);
+    uint textureHash;
+    ushort textureIndex;
+    short unk1;
+    short unk2;
+    ubyte unk3;
+    ubyte slot;
+}materialTextures[matTexCount];
+
+//vertex data
+FSeek(verticesOffset);
+struct{
+    SetBackColor(0x007FFF);
+    if (modelFlags & 0x2)
+    {
+        struct vertexPos pos;
+    }
+    if (modelFlags & 0x400)
+    {
+        struct vertexWeights weights;
+    }
+    if (modelFlags & 0x8000)
+    {
+        struct vertexWeights weights2;
+    }
+        
+    if (modelFlags & 0x4)
+    {
+        struct vertexNormals normals;
+    }
+    if (modelFlags & 0x8)
+    {
+        struct vertexTangents tangents;
+        struct vertexBinormals binormals;
+    }
+    if (modelFlags & 0x80)
+    {
+        struct vertexColors color;
+    }
+    
+    if (modelFlags & 0x100)
+    {
+        struct vertexNormals normals2;
+    }
+    
+    if (modelFlags & 0x200)
+    {
+        struct vertexColors colors2;
+    }
+    
+    if (modelFlags & 0x10)
+    {
+        struct vertexUV UV0;
+    }
+    if (modelFlags & 0x20)
+    {
+        struct vertexUV UV1;
+    }
+    if (modelFlags & 0x40)
+    {
+        struct vertexUV UV2;
+    }
+        
+}vertices[vertexCount] <optimize = false>;
+
+
+FSeek(subMeshEntriesOffset);
+struct{
+    ubyte index;
+    ubyte entryType;
+}subMeshEntries[subMeshEntriesCount];
+
+
+FSeek(subMeshTrianglesInfo);
+struct{
+    uint trianglesCount;
+    uint startIndex;
+    local uint pos = FTell();
+    if (modelFlags & 0x800)
+    {
+        FSeek(trianglesOffset + ((startIndex * 4) * 3));
+        struct triangle4 triangle[trianglesCount];
+    }
+    else
+    {
+        FSeek(trianglesOffset + ((startIndex * 2) * 3));
+        struct triangle2 triangle[trianglesCount];
+    }
+    FSeek(pos);
+}subMesh[subMeshCount]<optimize = false>;
+
+
+
+
+if (modelFlags & 0x2000)
+{
+    currentPos = FTell();
+    FSeek(indexTablesOffset);
+    struct{
+        uint indicesCount;
+        uint startIndex;
+        }indexTables[boneIndexTablesCount];
+    
+    FSeek(currentPos);
+    
+    currentPos = FTell();
+    FSeek(tableIndicesOffset);
+
+    uint tableIndices[tableIndicesCount];
+    FSeek(currentPos);
+    
+    
+    currentPos = FTell();
+    FSeek(boneMatrixOffset);
+    struct{
+        SetBackColor(0x7F007F);
+        float row0[4];
+        float row1[4];
+        float row2[4];
+        float row3[4];
+    }BoneMatrices[boneCount];
+    FSeek(currentPos);
+    
+    currentPos = FTell();
+    FSeek(boneRotationInfoOffset);
+    local uint indexCount = 0;
+    struct{
+        short unkIndex;
+        if (unkIndex > -1)
+        {
+            Printf("yes\n");
+            indexCount += 1;
+            }
+    }boneRotationIndex[boneCount] <optimize = false>;
+    
+    align(16);
+    
+    struct{
+        float Rotation[3];
+    }extraBoneRotation[indexCount];
+    FSeek(currentPos);
+    
+    local uint bonePos;
+    FSeek(boneParentOffset);
+    struct{
+        SetBackColor(0xFF007F);
+        local string name = "NoName";
+        uint hash;
+        float parentRelativePosition[3];
+        int parent;
+        short unk1;
+        ushort nameOffset;
+        //Printf("parent = %d, vlaues = %f, %f, %f \n",parent, parentRelativePosition[0],parentRelativePosition[1],parentRelativePosition[2]);
+        //Assert(unk1 == 0);
+        if (TextOffset > 0)
+        {
+            bonePos = FTell();
+            FSeek(TextOffset + nameOffset);
+            string boneName;
+            name = boneName;
+            FSeek(bonePos);
+        }
+    }BoneInfo[boneCount] <optimize = false, read = name>;
+    FSeek(currentPos);
+    
+}
+
+currentPos = FTell();
+FSeek(boundingBoxesOffset);
+struct{
+    SetBackColor(0x000000);
+    float corner0[3];
+    float corner1[3];
+    float corner2[3];
+    float corner3[3];
+    float corner4[3];
+    float corner5[3];
+    float corner6[3];
+    float corner7[3];
+}boundingBoxes[mainMeshCount+1];
+FSeek(currentPos);
+
+typedef struct{
+    float X;
+    float Y;
+    float Z;
+    }vertexPos <read = Str("(%f, %f, %f)",X,Y,Z)>;
+
+
+typedef struct{
+    ubyte weights[4];
+    ubyte boneIDs[4];
+    }vertexWeights <read = Str("(%d, %f) (%d, %f) (%d, %f) (%d, %f))",boneIDs[0],weights[0]/255.0,boneIDs[1],weights[1]/255.0,boneIDs[2],weights[2]/255.0,boneIDs[3],weights[3]/255.0)>;
+    
+typedef struct{
+    ubyte X;
+    ubyte Y;
+    ubyte Z;
+    ubyte W;
+    }vertexNormals <read = Str("(%f, %f, %f)",X/255.0,Y/255.0,Z/255.0)>;
+    
+typedef struct{
+    ubyte X;
+    ubyte Y;
+    ubyte Z;
+    ubyte W;
+    }vertexTangents <read = Str("(%f, %f, %f)",X/255.0,Y/255.0,Z/255.0)>;
+
+typedef struct{
+    ubyte X;
+    ubyte Y;
+    ubyte Z;
+    ubyte W;
+    }vertexBinormals <read = Str("(%f, %f, %f)",X/255.0,Y/255.0,Z/255.0)>;
+
+typedef struct{
+    ubyte R;
+    ubyte G;
+    ubyte B;
+    ubyte A;
+    }vertexColors <read = Str("(%d, %d, %d, %d)",R,G,B,A)>;
+
+typedef struct{
+    float U;
+    float V;
+    }vertexUV <read = Str("(%f, %f)",U,V)>;
+
+typedef struct{
+    ushort f1,f2,f3;
+}triangle2 <read = Str("%d, %d, %d", f1,f2,f3)>;
+
+typedef struct{
+    uint f1,f2,f3;
+}triangle4 <read = Str("%d, %d, %d", f1,f2,f3)>;
+
+
+void align (int alignsize)
+{
+    local int padSize;
+    padSize = alignsize - (FTell() % alignsize);
+    if (padSize != alignsize)
+    {
+        FSkip(padSize);
+        }
+    };

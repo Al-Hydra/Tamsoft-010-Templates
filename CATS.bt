@@ -1,0 +1,60 @@
+//------------------------------------------------
+//--- 010 Editor v15.0 Binary Template
+//
+//      File: 
+//   Authors: 
+//   Version: 
+//   Purpose: 
+//  Category: 
+// File Mask: 
+//  ID Bytes: 
+//   History: 
+//------------------------------------------------
+LittleEndian();
+local uint CurPos = FTell();
+typedef struct(uint Pos){
+    Printf("%d\n",Pos);
+    local uint Pos2;
+    local uint Pos3;
+    char magic[4];
+    uint unk;
+    uint count;
+    uint relativeOffset;
+    FSkip(relativeOffset);
+    
+    struct(uint Pos){
+    
+        uint64 nameOffset;
+        readName(nameOffset + Pos);
+        
+        uint64 offset;
+        uint64 size;
+        uint64 unk;
+        Pos2 = FTell();
+        FSeek(offset + Pos);
+        
+        Pos3 = FTell();
+        char subType[4] <hidden = true>;
+        FSeek(Pos3);
+        if (subType == "CATS")
+        {
+            struct CATS subCAT(Pos3);
+        }
+        else
+        {
+        ubyte Data[size];
+        }
+        FSeek(Pos2);
+    }subCATS(Pos)[count] <optimize = false, read = name>;
+
+}CATS <optimize = false>;
+
+struct CATS cat(CurPos);
+
+void readName (uint64 offset)
+{
+    local int pos = FTell();
+    FSeek(offset);
+    string name;
+    FSeek(pos);
+    };
